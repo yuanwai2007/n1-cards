@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a6b">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>N1复习卡片</title>
+<meta name="claude:search" content="日语N1备考用的翻面复习卡片。点卡片翻面，正面是日语单词、语法或例句，背面是假名读音、中文意思、例句和易错提醒。每张卡可以自评「知らない／あいまい／知っている」，按记忆曲线（1、2、4、8天…）自动排出每天要复习的卡。可以按课次和类型筛选、打乱顺序、标记已掌握，还能听单词读音和例句的日语朗读，可切换慢速。类似单词卡、闪卡、Anki式间隔复习。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1420);
+--ink:light-dark(#17181c,#e9ebf2);
+--mute:light-dark(#5d6170,#a3a8b8);
+--ai:light-dark(#1f3a6b,#152a52);
+--ai-ink:#f3f5fb;
+--card:light-dark(#ffffff,#18203a);
+--line:light-dark(#d9dce5,#2c3655);
+--shu:light-dark(#c8371e,#ff6a4d);
+--chip:light-dark(#eef1f7,#1c2541);
+--ok:light-dark(#2d6a4f,#7fd1a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ai);color:var(--ai-ink);padding:18px 16px 16px}
+header .in,main{max-width:640px;margin:0 auto}
+h1{margin:0;font:700 32px/1.05 "Noto Serif JP",serif}
+header p{margin:6px 0 0;opacity:.85;font-size:14px}
+main{padding:14px 16px 40px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.lbl{font-size:13px;color:var(--mute);width:100%;margin-top:4px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--chip);padding:0 16px}
+button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--ai);color:var(--ai-ink);border-color:var(--ai)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.count{font-size:14px;color:var(--mute)}
+.scene{perspective:1200px;margin:0 auto}
+.card{position:relative;width:100%;min-height:340px;transition:transform .45s;transform-style:preserve-3d;cursor:pointer;border:0;padding:0;background:none;border-radius:18px;text-align:start;display:block}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px light-dark(rgba(20,30,60,.10),rgba(0,0,0,.4));padding:22px 20px;display:flex;flex-direction:column;overflow:auto}
+.back{transform:rotateY(180deg)}
+.tag{display:flex;gap:8px;font-size:13px;color:var(--mute)}
+.tag b{color:var(--shu);font-weight:600}
+.front .big{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 44px/1.25 "Noto Serif JP",serif;padding:10px 0;overflow-wrap:anywhere}
+.front .big.s{font-size:22px;line-height:1.6;font-weight:500}
+.front .big.g{font-size:32px}
+.hint{text-align:center;font-size:13px;color:var(--mute)}
+.yomi{font:500 26px/1.3 "Noto Serif JP",serif;margin:8px 0 2px;color:var(--ai)}
+:root:not([data-theme=light]) .yomi{color:light-dark(#1f3a6b,#9fb6ff)}
+.mean{font-size:18px;font-weight:600;white-space:pre-line;margin:6px 0}
+.ex{font-family:"Noto Serif JP",serif;white-space:pre-line;border-inline-start:3px solid var(--ai);padding:4px 0 4px 12px;margin:10px 0}
+.note{font-size:14px;color:var(--shu);margin-top:auto;padding-top:8px}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;margin-top:14px}
+.known[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
+.say{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.say button{display:inline-flex;align-items:center;gap:6px}
+.say button svg{width:18px;height:18px;flex:none}
+.say button[aria-pressed=true]{background:var(--shu);color:#fff;border-color:var(--shu)}
+.say .slow{margin-inline-start:auto}
+.saymsg{font-size:13px;color:var(--mute);margin:6px 0 0}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.rate button{border-radius:14px;min-height:56px;padding:6px 4px;line-height:1.25;font-family:"Noto Serif JP",serif;font-weight:500}
+.rate button small{display:block;font:12px/1.3 "Noto Sans SC",system-ui,sans-serif;color:var(--mute);margin-top:2px}
+.rate .r0{border-color:var(--shu);color:var(--shu)}
+.rate .r2{border-color:var(--ok);color:var(--ok)}
+.rate button[data-last=true]{box-shadow:inset 0 0 0 2px currentColor}
+.sched{font-size:13px;color:var(--mute);margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.sched button{min-height:32px;padding:0 12px;font-size:13px}
+.done{padding:34px 18px;text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.done b{display:block;font:700 26px/1.3 "Noto Serif JP",serif;margin-bottom:6px}
+.done p{margin:6px 0;color:var(--mute)}
+.done button{margin-top:10px}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:18px}
+.foot{font-size:13px;color:var(--mute);margin-top:22px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>N1复习卡片</h1>
+<p>点卡片翻面，看完答案按自己的感觉评一下，下次复习的日子会自动排好。</p>
+</div></header>
+<main>
+<div class="row" id="modes"><button type="button" class="chip" data-m="due" aria-pressed="true">今日要复习</button><button type="button" class="chip" data-m="all" aria-pressed="false">全部卡片</button></div>
+<div class="row" id="lessons"><span class="lbl">课次</span></div>
+<div class="row" id="types"><span class="lbl">类型</span></div>
+<div class="bar">
+<span class="count" id="count">正在读取卡片…</span>
+<div class="row" style="margin:0">
+<button id="shuffle" type="button">打乱顺序</button>
+<button id="hide" type="button" class="chip" aria-pressed="false">隐藏已掌握</button>
+</div>
+</div>
+<div id="stage"></div>
+<div class="say" id="say"></div>
+<p class="saymsg" id="saymsg" hidden></p>
+<div class="rate" id="rate"></div>
+<p class="sched" id="sched"></p>
+<div class="nav">
+<button id="prev" type="button">上一张</button>
+<button id="known" type="button" class="known" aria-pressed="false">标记已掌握</button>
+<button id="next" type="button">下一张</button>
+</div>
+<p class="foot">自评后：知らない明天再出，あいまい 2天后，知っている把间隔拉长（4、8、16、32天）。标记“已掌握”的卡以后不再出现在今日复习里。<br>自评记录和“已掌握”标记只存在这台手机的浏览器里，换设备或清除浏览器数据后会消失。新课的卡片加进来后，会自动出现在今日复习里。键盘可按 1 / 2 / 3 自评。<br>发音用的是手机自带的日语语音，个别汉字可能读得不准，以卡片背面的假名为准。</p>
+</main>
+<script>
+{
+// カードデータと画面の状態
+let cards=[];
+const TYPES=['全部','词汇','语法','例句'];
+const KEY='n1cards.known.v1';      // 「已掌握」の印（以前と同じキーを使い続ける）
+const SRSKEY='n1cards.srs.v1';     // 自己評価と次回の復習日
+const BOXES=[1,2,4,8,16,32];       // 箱ごとの復習間隔（日）
+const st={mode:'due',lesson:'全部',type:'全部',hide:false,order:null,i:0,flip:false};
+let known=new Set();
+try{known=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+let srs={};
+try{srs=JSON.parse(localStorage.getItem(SRSKEY)||'{}')||{}}catch(e){srs={}}
+let undo=null; // 直前の評価を取り消すための控え
+const $=id=>document.getElementById(id);
+
+// 端末のブラウザに保存する（使えない環境では黙って諦める）
+function saveKnown(){try{localStorage.setItem(KEY,JSON.stringify([...known]))}catch(e){}}
+function saveSrs(){try{localStorage.setItem(SRSKEY,JSON.stringify(srs))}catch(e){}}
+
+// HTMLエスケープ（カードの中身はすべて文字列として扱う）
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ===== 日付（端末のローカル日付で YYYY-MM-DD） =====
+const ymd=d=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const today=()=>ymd(new Date());
+function addDays(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return ymd(d)}
+const md=s=>s?s.slice(5).replace('-','/'):'';
+
+// ===== 間隔反復 =====
+// 評価ごとの次の箱：0 知らない／1 あいまい／2 知っている
+function nextBox(c,r){
+  const s=srs[c.id];
+  if(r===0)return 0;
+  if(r===1)return s?Math.max(1,Math.min(s.b,2)):1;
+  return s?Math.min(BOXES.length-1,Math.max(2,s.b+1)):2;
+}
+// 今日復習すべきか（初めてのカード、または期限が来たカード）
+const isDue=c=>!known.has(c.id)&&(!srs[c.id]||srs[c.id].due<=today());
+function rate(r){
+  const c=list()[st.i];if(!c)return;
+  undo={id:c.id,prev:srs[c.id]?{...srs[c.id]}:null,mode:st.mode,i:st.i};
+  const b=nextBox(c,r);
+  srs[c.id]={b,due:addDays(BOXES[b]),r,n:(srs[c.id]?.n||0)+1,last:today()};
+  saveSrs();
+  st.flip=false;
+  // 今日の復習ではカードが一覧から外れるので同じ位置のまま、全部表示では次へ
+  if(st.mode==='all'){const n=list().length;st.i=n?(st.i+1)%n:0}
+  draw();
+}
+function doUndo(){
+  if(!undo)return;
+  if(undo.prev)srs[undo.id]=undo.prev;else delete srs[undo.id];
+  saveSrs();
+  st.mode=undo.mode;
+  const k=list().findIndex(c=>c.id===undo.id);
+  st.i=k<0?0:k;st.flip=false;undo=null;
+  chips();draw();
+}
+
+// 絞り込み条件に合うカード一覧
+function list(){
+  let l=cards.filter(c=>(st.lesson==='全部'||c.lesson===st.lesson)&&(st.type==='全部'||c.type===st.type));
+  if(st.mode==='due'){
+    l=l.filter(isDue);
+    // 期限の古いものから、初めてのカードは最後に（元の並び順は保つ）
+    const key=c=>srs[c.id]?srs[c.id].due:'9999';
+    if(!st.order)l=l.map((c,k)=>[c,k]).sort((a,b)=>key(a[0])<key(b[0])?-1:key(a[0])>key(b[0])?1:a[1]-b[1]).map(x=>x[0]);
+  }else if(st.hide)l=l.filter(c=>!known.has(c.id));
+  if(st.order){const pos=new Map(st.order.map((id,k)=>[id,k]));l.sort((a,b)=>(pos.get(a.id)??1e9)-(pos.get(b.id)??1e9))}
+  return l;
+}
+
+// 絞り込みボタンを描く
+function chips(){
+  const ls=['全部',...new Set(cards.map(c=>c.lesson))];
+  const dates={};cards.forEach(c=>dates[c.lesson]=c.date);
+  const dueN=cards.filter(isDue).length;
+  $('modes').innerHTML=`<button type="button" class="chip" data-m="due" aria-pressed="${st.mode==='due'}">今日要复习 · ${dueN}</button><button type="button" class="chip" data-m="all" aria-pressed="${st.mode==='all'}">全部卡片 · ${cards.length}</button>`;
+  $('lessons').innerHTML='<span class="lbl">课次</span>'+ls.map(x=>`<button type="button" class="chip" data-l="${esc(x)}" aria-pressed="${x===st.lesson}">${esc(x)}${dates[x]?' · '+esc(md(dates[x])):''}</button>`).join('');
+  $('types').innerHTML='<span class="lbl">类型</span>'+TYPES.map(x=>`<button type="button" class="chip" data-t="${esc(x)}" aria-pressed="${x===st.type}">${esc(x)}</button>`).join('');
+  $('hide').setAttribute('aria-pressed',st.hide);
+  $('hide').hidden=st.mode==='due'; // 今日の復習では「已掌握」は最初から出さない
+}
+
+// ===== 発音（ブラウザ内蔵の音声合成） =====
+const TTS='speechSynthesis' in window?window.speechSynthesis:null;
+const SLOWKEY='n1cards.slow.v1';
+let slow=false;try{slow=localStorage.getItem(SLOWKEY)==='1'}catch(e){}
+let jaVoice=null,speaking=null;
+const ICON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+// 日本語の音声を探す（端末によっては voiceschanged の後でないと一覧が取れない）
+function pickVoice(){
+  if(!TTS)return;
+  const vs=TTS.getVoices()||[];
+  const ja=vs.filter(v=>/^ja([-_]|$)/i.test(v.lang||''));
+  jaVoice=ja.find(v=>/ja[-_]JP/i.test(v.lang)&&v.localService)||ja.find(v=>/ja[-_]JP/i.test(v.lang))||ja[0]||null;
+  // 一覧は取れたのに日本語がないときは案内を出す
+  const m=$('saymsg');
+  if(vs.length&&!ja.length){m.hidden=false;m.textContent='这台设备上没找到日语语音，读出来可能不是日语发音。可以在手机的“文字转语音”或“朗读内容”设置里下载日语语音后再试。'}
+  else if(m.dataset.kind!=='err'){m.hidden=true}
+}
+if(TTS){pickVoice();TTS.addEventListener?.('voiceschanged',pickVoice)}
+
+// 読み上げる内容：単語と文法は読み仮名（漢字の誤読を避ける）、例文は文全体
+function sayText(c){
+  if(c.type==='例句')return c.front;
+  return (c.reading||c.front).replace(/[〜～]/g,'');
+}
+
+// 読み上げ。複数行の例文は一行ずつ読んで自然な間を入れる
+function speak(key,text){
+  if(!TTS)return;
+  const again=speaking===key;
+  TTS.cancel();speaking=null;mark();
+  if(again)return; // もう一度押すと停止
+  const lines=String(text).split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!lines.length)return;
+  speaking=key;mark();
+  lines.forEach((t,k)=>{
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;
+    u.rate=slow?0.7:0.95;
+    if(k===lines.length-1){u.onend=u.onerror=()=>{if(speaking===key){speaking=null;mark()}}}
+    TTS.speak(u);
+  });
+  // 一時停止のまま止まる端末があるので明示的に再開する
+  if(TTS.paused)TTS.resume();
+}
+
+// 読み上げ中の表示を切り替える
+function mark(){
+  document.querySelectorAll('#say [data-say]').forEach(b=>{
+    const on=b.dataset.say===speaking;
+    b.setAttribute('aria-pressed',on);
+    b.querySelector('span').textContent=on?'停止':b.dataset.label;
+  });
+}
+
+// 発音ボタンを描く
+function drawSay(c){
+  const box=$('say');
+  if(!c){box.innerHTML='';return}
+  if(!TTS){
+    box.innerHTML='';
+    const m=$('saymsg');m.hidden=false;m.dataset.kind='err';m.textContent='这个浏览器不支持朗读，换用手机自带的浏览器（如 Safari 或 Chrome）打开试试。';
+    return;
+  }
+  const btn=(k,l)=>`<button type="button" data-say="${k}" data-label="${l}" aria-pressed="false">${ICON}<span>${l}</span></button>`;
+  let h=c.type==='例句'?btn('main','听句子'):btn('main','听读音');
+  if(c.example)h+=btn('ex','听例句');
+  h+=`<button type="button" class="chip slow" id="slow" aria-pressed="${slow}">慢速</button>`;
+  box.innerHTML=h;
+  mark();
+}
+
+// 自己評価ボタンと次回の復習日を描く
+function drawRate(c){
+  if(!c){$('rate').innerHTML='';$('sched').innerHTML=undo?'<button type="button" id="undo">撤销上一次自评</button>':'';return}
+  const s=srs[c.id];
+  const lab=['知らない','あいまい','知っている'];
+  $('rate').innerHTML=lab.map((l,r)=>{const d=BOXES[nextBox(c,r)];return `<button type="button" class="r${r}" data-r="${r}" data-last="${!!s&&s.r===r}" lang="ja">${l}<small>${d===1?'明天再出':d+'天后'}</small></button>`}).join('');
+  let t;
+  if(known.has(c.id))t='已掌握，不会出现在今日复习里';
+  else if(!s)t='新卡，还没评过';
+  else t=`上次：${lab[s.r]??''}（${md(s.last)}）· 下次复习：${s.due<=today()?'今天':md(s.due)}`;
+  $('sched').innerHTML=`<span>${esc(t)}</span>`+(undo?'<button type="button" id="undo">撤销上一次自评</button>':'');
+}
+
+// 今日の復習が終わったときの表示
+function doneHtml(){
+  const tm=addDays(1);
+  const nTm=cards.filter(c=>!known.has(c.id)&&srs[c.id]&&srs[c.id].due<=tm).length;
+  const nx=cards.filter(c=>!known.has(c.id)&&srs[c.id]).map(c=>srs[c.id].due).sort()[0];
+  const filtered=st.lesson!=='全部'||st.type!=='全部';
+  return `<div class="done"><b>${filtered?'这个筛选下今天的复习做完了':'今天的复习做完了'}</b>
+<p>${nTm?`明天要复习 ${nTm} 张。`:nx?`下一次复习在 ${esc(md(nx))}。`:''}新课的卡片加进来后会自动出现在这里。</p>
+<button type="button" data-m="all">去看全部卡片</button></div>`;
+}
+
+// 現在のカードを描く
+function draw(){
+  const l=list();
+  if(st.i>=l.length)st.i=Math.max(0,l.length-1);
+  const c=l[st.i];
+  $('count').textContent=l.length?(st.mode==='due'?`今日还剩 ${l.length} 张 · 第 ${st.i+1} 张`:`第 ${st.i+1} / ${l.length} 张`):(st.mode==='due'?'今日复习完成':'没有卡片');
+  chips();
+  if(!c){
+    $('stage').innerHTML=st.mode==='due'&&cards.length?doneHtml():'<div class="empty">这个筛选下没有卡片。'+(st.hide?'试试关掉“隐藏已掌握”。':'')+'</div>';
+    $('known').disabled=true;drawSay(null);drawRate(null);snap();return;
+  }
+  $('known').disabled=false;
+  const k=known.has(c.id);
+  $('known').setAttribute('aria-pressed',k);
+  $('known').textContent=k?'已掌握 ✓':'标记已掌握';
+  const cls=c.type==='例句'?'big s':c.type==='语法'?'big g':'big';
+  $('stage').innerHTML=`<div class="scene"><button type="button" class="card${st.flip?' flip':''}" id="card" aria-label="点按翻面">
+<div class="face front"><div class="tag"><b>${esc(c.type)}</b><span>${esc(c.lesson)}</span></div>
+<div class="${cls}" lang="ja">${esc(c.front)}</div><div class="hint">点一下看答案</div></div>
+<div class="face back"><div class="tag"><b>${esc(c.type)}</b><span>${esc(c.front.length>14?c.front.slice(0,14)+'…':c.front)}</span></div>
+${c.reading?`<div class="yomi" lang="ja">${esc(c.reading)}</div>`:''}
+<div class="mean">${esc(c.meaning)}</div>
+${c.example?`<div class="ex" lang="ja">${esc(c.example)}</div>`:''}
+${c.note?`<div class="note">${esc(c.note)}</div>`:''}
+</div></button></div>`;
+  if(TTS&&speaking){TTS.cancel();speaking=null}
+  drawSay(c);
+  drawRate(c);
+  snap();
+}
+
+// カードを切り替える
+function go(d){const n=list().length;if(!n)return;st.i=(st.i+d+n)%n;st.flip=false;draw()}
+
+// 順番をシャッフル（Fisher-Yates）
+function shuffle(){
+  const ids=cards.map(c=>c.id);
+  for(let a=ids.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[ids[a],ids[b]]=[ids[b],ids[a]]}
+  st.order=ids;st.i=0;st.flip=false;draw();
+}
+
+// ページ更新時も絞り込みと位置を保つ
+function snap(){window.claude?.hot?.snapshot?.(()=>({...st}))}
+
+// イベント
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.m!==undefined){st.mode=t.dataset.m;st.i=0;st.flip=false;draw()}
+  else if(t.dataset.l!==undefined){st.lesson=t.dataset.l;st.i=0;st.flip=false;draw()}
+  else if(t.dataset.t!==undefined){st.type=t.dataset.t;st.i=0;st.flip=false;draw()}
+  else if(t.dataset.r!==undefined)rate(+t.dataset.r);
+  else if(t.id==='undo')doUndo();
+  else if(t.id==='card'){st.flip=!st.flip;t.classList.toggle('flip',st.flip);snap()}
+  else if(t.dataset.say!==undefined){const c=list()[st.i];if(!c)return;speak(t.dataset.say,t.dataset.say==='ex'?c.example:sayText(c))}
+  else if(t.id==='slow'){slow=!slow;t.setAttribute('aria-pressed',slow);try{localStorage.setItem(SLOWKEY,slow?'1':'0')}catch(e){}}
+  else if(t.id==='prev')go(-1);
+  else if(t.id==='next')go(1);
+  else if(t.id==='shuffle')shuffle();
+  else if(t.id==='hide'){st.hide=!st.hide;draw()}
+  else if(t.id==='known'){const c=list()[st.i];if(!c)return;known.has(c.id)?known.delete(c.id):known.add(c.id);saveKnown();st.flip=false;draw()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest?.('input,textarea'))return;
+  if(e.key==='ArrowLeft')go(-1);
+  else if(e.key==='ArrowRight')go(1);
+  else if(e.key>='1'&&e.key<='3'&&list()[st.i])rate(+e.key-1);
+});
+// 左右スワイプでカードを切り替える
+let sx=null,sy=0;
+$('stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('stage').addEventListener('touchend',e=>{
+  if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();go(dx<0?1:-1)}
+});
+
+// 起動：cards.json を読み込む
+function start(d){
+  Object.assign(st,d||{});
+  if(st.mode!=='due'&&st.mode!=='all')st.mode='due';
+  fetch('cards.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+    cards=(Array.isArray(j)?j:j.cards||[]).filter(c=>c&&c.id&&c.front);
+    draw();
+  }).catch(()=>{$('count').textContent='卡片读取失败，请刷新页面再试。'});
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+
+<script>
+// オフラインで使えるように Service Worker を登録する
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
