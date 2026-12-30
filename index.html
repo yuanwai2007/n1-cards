@@ -47,7 +47,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--shu);outline-of
 /* カード */
 .mid{position:relative;min-height:0;display:grid}
 .scene{position:relative;perspective:1200px;min-height:0;height:100%}
-.card{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d;cursor:pointer;border-radius:18px;outline:none}
+.card{position:relative;width:100%;height:100%;touch-action:manipulation;transition:transform .4s;transform-style:preserve-3d;cursor:pointer;border-radius:18px;outline:none}
 .card.flip{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px light-dark(rgba(20,30,60,.10),rgba(0,0,0,.4));padding:16px 16px 14px;display:flex;flex-direction:column;overflow:auto}
 .back{transform:rotateY(180deg)}
@@ -150,14 +150,14 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--shu);outline-of
 <div class="lbl">課</div><div class="row" id="lessons"></div>
 <div class="lbl">種類</div><div class="row" id="types"></div>
 <div class="lbl">表示と読み上げ</div>
-<button type="button" class="sw" id="optAuto" aria-pressed="true"><span>カードを替えたら自動で読み上げる</span><i></i></button>
+<button type="button" class="sw" id="optAuto" aria-pressed="true"><span>カードを替えたら読み、裏返したら例文を読む</span><i></i></button>
 <button type="button" class="sw" id="optSlow" aria-pressed="false"><span>ゆっくり読む</span><i></i></button>
 <button type="button" class="sw" id="optZh" aria-pressed="false"><span>中国語訳も表示する</span><i></i></button>
 <button type="button" class="sw" id="optHide" aria-pressed="false"><span>「すべて」で覚えたカードを隠す</span><i></i></button>
 <div class="lbl">順番</div>
 <div class="row"><button type="button" class="chip" id="shuffle">シャッフル</button><button type="button" class="chip" id="unshuffle">元の順番</button></div>
 <p class="saymsg" id="saymsg" hidden></p>
-<p class="foot">自己評価のあと：知らない→明日、あいまい→2日後、知っている→間隔をのばす（4・8・16・32日）。「覚えた」にしたカードは今日の復習に出ません。<br>記録はこの端末のブラウザだけに保存されます。新しい課のカードは自動で今日の復習に入ります。<br>読み上げは端末の日本語音声を使います。漢字の読みが怪しいときは、カードの読み仮名を正としてください。</p>
+<p class="foot">自己評価のあと：知らない→明日、あいまい→2日後、知っている→間隔をのばす（4・8・16・32日）。「覚えた」にしたカードは今日の復習に出ません。<br>記録はこの端末のブラウザだけに保存されます。新しい課のカードは自動で今日の復習に入ります。<br>カードをダブルタップすると、いつでも読みを読み上げます。読み上げは端末の日本語音声を使います。漢字の読みが怪しいときは、カードの読み仮名を正としてください。</p>
 </div>
 </div>
 <script>
@@ -358,6 +358,8 @@ function histHtml(){
   return h+'</div>';
 }
 function draw(turned){
+  // 保留中のタップ（裏返し待ち）は新しい画面には持ち越さない
+  if(tapT){clearTimeout(tapT);tapT=0}
   drawTop();
   if(st.mode==='hist'){
     $('count').textContent='';
@@ -389,6 +391,16 @@ function flip(){
   $('card')?.classList.toggle('flip',st.flip);
   const e=document.querySelector('.exb');if(e)e.hidden=!st.flip;
   snap();
+  // 裏に返したときは例文を自動で読み上げる（例文がないカードは何もしない）
+  const c=cur();
+  if(st.flip&&opt.auto&&c&&c.example)speak('ex',c.example,true);
+  else if(!st.flip&&TTS&&speaking){TTS.cancel();speaking=null;mark()}
+}
+// シングルタップは裏返し、ダブルタップは読み上げ（裏返しは取り消す）
+let tapT=0;
+function tapCard(){
+  if(tapT){clearTimeout(tapT);tapT=0;const c=cur();if(c)speak('main',sayText(c),true);return}
+  tapT=setTimeout(()=>{tapT=0;flip()},260);
 }
 function go(d){const n=list().length;if(!n||st.mode==='hist')return;st.i=(st.i+d+n)%n;st.flip=false;draw(true)}
 function setMode(m){st.mode=m;st.i=0;st.flip=false;draw(false)}
@@ -435,7 +447,7 @@ function snap(){window.claude?.hot?.snapshot?.(()=>({...st}))}
 document.addEventListener('click',e=>{
   if(e.target===sheet){closeSheet();return}
   const t=e.target.closest('button,#card');if(!t)return;
-  if(t.id==='card'){flip();return}
+  if(t.id==='card'){tapCard();return}
   const d=t.dataset;
   if(d.m!==undefined)setMode(d.m);
   else if(d.l!==undefined){st.lesson=d.l;st.i=0;st.flip=false;draw(false)}

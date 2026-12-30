@@ -1,6 +1,6 @@
 // N1复习卡片 の Service Worker
 // 画面とアイコンは事前にキャッシュし、カードデータとページはネット優先（つながらない時はキャッシュを使う）
-const CACHE = 'n1cards-v2';
+const CACHE = 'n1cards-v3';
 const SHELL = ['./', 'index.html', 'cards.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
