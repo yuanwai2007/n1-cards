@@ -40,8 +40,8 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--shu);outline-of
 .title .count{font-size:13px;color:var(--mute)}
 .icon{width:40px;min-height:40px;padding:0;border-radius:50%;display:inline-grid;place-items:center}
 .icon svg{width:20px;height:20px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--chip);border-radius:22px;padding:3px;gap:3px}
-.tabs button{border:0;background:none;min-height:36px;border-radius:19px;font-size:14px;padding:0 6px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--chip);border-radius:22px;padding:3px;gap:3px}
+.tabs button{border:0;background:none;min-height:36px;border-radius:19px;font-size:13px;padding:0 4px;white-space:nowrap}
 .tabs button[aria-pressed=true]{background:var(--ai);color:var(--ai-ink)}
 .filt{font-size:12px;color:var(--mute);min-height:16px}
 /* カード */
@@ -120,6 +120,24 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--shu);outline-of
 .sw[aria-pressed=true] i::after{left:21px}
 .foot{font-size:12px;color:var(--mute);margin:14px 0 0}
 .saymsg{font-size:12px;color:var(--shu);margin:8px 0 0}
+.shad{display:flex;flex-direction:column;gap:10px}
+.shtop{display:flex;gap:8px;align-items:center}
+.shtop select{flex:1;min-height:40px;font:inherit;font-size:15px;color:inherit;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:0 10px}
+.shmain{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0;overflow:auto;text-align:center}
+.shno{font-size:12px;color:var(--mute)}
+.shtext{font:500 clamp(22px,6.6vw,30px)/1.6 "Noto Serif JP",serif;overflow-wrap:anywhere}
+.shyomi{font-size:13px;color:var(--yomi)}
+.shzh{font:13px/1.5 "Noto Sans SC",sans-serif;color:var(--mute)}
+.shst{font-size:14px;font-weight:600;color:var(--mute);min-height:21px}
+.shst.me{color:var(--ok)}
+.shbar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden}
+.shbar i{display:block;height:100%;width:0;background:var(--ok)}
+.shctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+.shctl .go{min-height:56px;font-size:17px;font-weight:600;background:var(--ai);color:var(--ai-ink);border-color:var(--ai)}
+.shctl .go.stop{background:var(--shu);border-color:var(--shu)}
+.shhint{font-size:12px;color:var(--mute);text-align:center;margin:0}
+.num{display:flex;align-items:center;gap:10px}
+.num span{min-width:3.5em;text-align:center;font-weight:600}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.stamp div{animation:none}}
 @media(min-height:820px){.big{font-size:52px}}
 </style>
@@ -154,10 +172,13 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--shu);outline-of
 <button type="button" class="sw" id="optSlow" aria-pressed="false"><span>ゆっくり読む</span><i></i></button>
 <button type="button" class="sw" id="optZh" aria-pressed="false"><span>中国語訳も表示する</span><i></i></button>
 <button type="button" class="sw" id="optHide" aria-pressed="false"><span>「すべて」で覚えたカードを隠す</span><i></i></button>
+<div class="lbl">音読（シャドーイング）</div>
+<div class="num"><span style="min-width:auto;font-weight:400;flex:1">文のあとの間</span><button type="button" class="icon" id="gapMinus" aria-label="短くする">−</button><span id="gapVal">4秒</span><button type="button" class="icon" id="gapPlus" aria-label="長くする">＋</button></div>
+<div class="lbl">1文を読む回数</div><div class="row" id="repsRow"></div>
 <div class="lbl">順番</div>
 <div class="row"><button type="button" class="chip" id="shuffle">シャッフル</button><button type="button" class="chip" id="unshuffle">元の順番</button></div>
 <p class="saymsg" id="saymsg" hidden></p>
-<p class="foot">自己評価のあと：知らない→明日、あいまい→2日後、知っている→間隔をのばす（4・8・16・32日）。「覚えた」にしたカードは今日の復習に出ません。<br>記録はこの端末のブラウザだけに保存されます。新しい課のカードは自動で今日の復習に入ります。<br>カードをダブルタップすると、いつでも読みを読み上げます。読み上げは端末の日本語音声を使います。漢字の読みが怪しいときは、カードの読み仮名を正としてください。</p>
+<p class="foot">自己評価のあと：知らない→明日、あいまい→2日後、知っている→間隔をのばす（4・8・16・32日）。「覚えた」にしたカードは今日の復習に出ません。<br>「音読」タブでは例文を一文ずつ読み上げ、間をあけて次へ進みます（声のチェックはしません）。<br>記録はこの端末のブラウザだけに保存されます。新しい課のカードは自動で今日の復習に入ります。<br>カードをダブルタップすると、いつでも読みを読み上げます。読み上げは端末の日本語音声を使います。漢字の読みが怪しいときは、カードの読み仮名を正としてください。</p>
 </div>
 </div>
 <script>
@@ -179,7 +200,8 @@ let known=new Set(load(KEY,[]));
 let knownAt=load(KEYAT,{})||{};
 let srs=load(SRSKEY,{})||{};
 let slow=false;try{slow=localStorage.getItem(SLOWKEY)==='1'}catch(e){}
-const opt=Object.assign({auto:true,zh:false,hide:false},load(OPTKEY,{}));
+const opt=Object.assign({auto:true,zh:false,hide:false,gap:4,reps:1},load(OPTKEY,{}));
+let shadowRaw=[]; // cards.json の shadowing（音読用に追加した例文）
 let undo=null; // 直前の評価を取り消すための控え
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -233,13 +255,13 @@ function list(){
   if(st.order){const pos=new Map(st.order.map((id,k)=>[id,k]));l.sort((a,b)=>(pos.get(a.id)??1e9)-(pos.get(b.id)??1e9))}
   return l;
 }
-const cur=()=>st.mode==='hist'?null:list()[st.i];
+const cur=()=>st.mode==='hist'||st.mode==='shad'?null:list()[st.i];
 
 // ===== 上部（タブと絞り込み） =====
 function drawTop(){
   const dueN=cards.filter(isDue).length;
   const kn=cards.filter(c=>known.has(c.id)).length;
-  const t=[['due','今日の復習',dueN],['all','すべて',cards.length],['hist','覚えた',kn]];
+  const t=[['due','復習',dueN],['all','すべて',cards.length],['hist','覚えた',kn],['shad','音読',sentences().length]];
   $('tabs').innerHTML=t.map(([m,l,n])=>`<button type="button" data-m="${m}" aria-pressed="${st.mode===m}">${l} ${n}</button>`).join('');
   const f=[];
   if(st.lesson!=='全部')f.push(lessonJa(st.lesson));
@@ -255,6 +277,8 @@ function drawTop(){
   $('optSlow').setAttribute('aria-pressed',slow);
   $('optZh').setAttribute('aria-pressed',opt.zh);
   $('optHide').setAttribute('aria-pressed',opt.hide);
+  $('gapVal').textContent=opt.gap+'秒';
+  $('repsRow').innerHTML=[1,2,3].map(n=>`<button type="button" class="chip" data-reps="${n}" aria-pressed="${opt.reps===n}">${n}回</button>`).join('');
 }
 
 // ===== 読み上げ（ブラウザ内蔵の音声合成） =====
@@ -295,7 +319,7 @@ function mark(){document.querySelectorAll('[data-say]').forEach(b=>b.setAttribut
 
 // ===== 下の操作 =====
 function drawBot(c){
-  const hist=st.mode==='hist';
+  const hist=st.mode==='hist'||st.mode==='shad';
   $('bot').hidden=hist;
   if(hist)return;
   $('known').disabled=!c;$('prev').disabled=!c;$('next').disabled=!c;
@@ -361,6 +385,9 @@ function draw(turned){
   // 保留中のタップ（裏返し待ち）は新しい画面には持ち越さない
   if(tapT){clearTimeout(tapT);tapT=0}
   drawTop();
+  if(st.mode==='shad'){
+    $('count').textContent='';drawBot(null);shRender();snap();return;
+  }
   if(st.mode==='hist'){
     $('count').textContent='';
     $('mid').innerHTML=histHtml();drawBot(null);snap();return;
@@ -402,8 +429,92 @@ function tapCard(){
   if(tapT){clearTimeout(tapT);tapT=0;const c=cur();if(c)speak('main',sayText(c),true);return}
   tapT=setTimeout(()=>{tapT=0;flip()},260);
 }
-function go(d){const n=list().length;if(!n||st.mode==='hist')return;st.i=(st.i+d+n)%n;st.flip=false;draw(true)}
-function setMode(m){st.mode=m;st.i=0;st.flip=false;draw(false)}
+function go(d){if(st.mode==='shad'){shStep(d);return}const n=list().length;if(!n||st.mode==='hist')return;st.i=(st.i+d+n)%n;st.flip=false;draw(true)}
+function setMode(m){if(st.mode==='shad'&&m!=='shad')shStop(true);st.mode=m;st.i=0;st.flip=false;draw(false)}
+
+// ===== 音読（シャドーイング） =====
+// 例文の一覧：カードの例文・例文カード＋ shadowing に追加した文（同じ文は一度だけ）
+function sentences(){
+  const out=[],seen=new Set();
+  const add=(text,x)=>{const t=String(text||'').trim();if(!t||seen.has(t))return;seen.add(t);out.push({text:t,lesson:x.lesson||'',reading:x.reading||'',meaning:x.meaning||''})};
+  cards.forEach(c=>{
+    if(c.type==='例句')add(c.front,c);
+    String(c.example||'').split('\n').forEach(t=>add(t,{lesson:c.lesson}));
+  });
+  shadowRaw.forEach(x=>add(x.text,x));
+  // 課の順にまとめる（元の並びは課の中で保つ）
+  const num=s=>{const m=String(s.lesson).match(/\d+/);return m?+m[0]:999};
+  return out.map((x,k)=>[x,k]).sort((a,b)=>num(a[0])-num(b[0])||a[1]-b[1]).map(x=>x[0]);
+}
+const sh={lesson:'全部',i:0,rep:0,run:false,timer:0,watch:0,tok:0,order:null,wake:null,phase:''};
+function shList(){
+  let l=sentences().filter(x=>sh.lesson==='全部'||x.lesson===sh.lesson);
+  if(sh.order){const pos=new Map(sh.order.map((t,k)=>[t,k]));l=l.slice().sort((a,b)=>(pos.get(a.text)??1e9)-(pos.get(b.text)??1e9))}
+  return l;
+}
+function shShuffle(){const t=sentences().map(x=>x.text);for(let a=t.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[t[a],t[b]]=[t[b],t[a]]}sh.order=t}
+function shRender(){
+  if(st.mode!=='shad')return;
+  const l=shList();
+  if(sh.i>=l.length)sh.i=0;
+  const x=l[sh.i];
+  const ls=['全部',...new Set(sentences().map(s=>s.lesson).filter(Boolean))];
+  const sel=`<select id="shLesson" aria-label="範囲">${ls.map(v=>`<option value="${esc(v)}"${v===sh.lesson?' selected':''}>${v==='全部'?'すべての課':esc(lessonJa(v))}</option>`).join('')}</select>`;
+  const stTxt=sh.run?(sh.phase==='me'?'あなたの番':'読み上げ中…'):'停止中';
+  $('mid').innerHTML=`<div class="panel shad">
+<div class="shtop">${sel}<button type="button" class="chip" id="shShuf" aria-pressed="${!!sh.order}">シャッフル</button></div>
+<div class="shmain">${x?`<div class="shno">${sh.i+1} / ${l.length} · ${esc(lessonJa(x.lesson))}${opt.reps>1?` · ${sh.rep+1}回目`:''}</div>
+<div class="shtext">${esc(x.text)}</div>${x.reading?`<div class="shyomi">${esc(x.reading)}</div>`:''}${opt.zh&&x.meaning?`<div class="shzh" lang="zh-CN">${esc(x.meaning)}</div>`:''}`:'<p>この範囲には例文がありません。</p>'}</div>
+<div class="shst${sh.phase==='me'&&sh.run?' me':''}" id="shSt">${stTxt}</div>
+<div class="shbar"><i id="shBar"></i></div>
+<div class="shctl"><button type="button" id="shPrev">‹ 前へ</button><button type="button" class="go${sh.run?' stop':''}" id="shGo">${sh.run?'■ 停止':'▶ 開始'}</button><button type="button" id="shNext">次へ ›</button></div>
+<p class="shhint">読み上げのあと${opt.gap}秒あけて次の文へ。停止を押すまでくり返します。</p></div>`;
+}
+function shPlay(){
+  const l=shList();
+  if(!l.length||!TTS){shStop();return}
+  if(sh.i>=l.length)sh.i=0;
+  const x=l[sh.i];
+  const tok=++sh.tok;
+  sh.phase='say';shRender();
+  TTS.cancel();speaking=null;
+  const u=new SpeechSynthesisUtterance(x.text);
+  u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=slow?0.7:0.95;
+  const fin=()=>{if(tok!==sh.tok)return;sh.tok++;clearTimeout(sh.watch);if(sh.run)shPause()};
+  u.onend=fin;u.onerror=fin;
+  // 読み終わりの通知が来ない端末のための保険
+  sh.watch=setTimeout(fin,4000+x.text.length*(slow?450:320));
+  TTS.speak(u);if(TTS.paused)TTS.resume();
+}
+function shPause(){
+  sh.phase='me';
+  const e=$('shSt');if(e){e.textContent='あなたの番';e.classList.add('me')}
+  const b=$('shBar');
+  if(b){b.style.transition='none';b.style.width='0';void b.offsetWidth;b.style.transition=`width ${opt.gap}s linear`;b.style.width='100%'}
+  sh.timer=setTimeout(shNext,opt.gap*1000);
+}
+function shNext(){
+  sh.rep++;
+  if(sh.rep>=opt.reps){sh.rep=0;sh.i++;if(sh.i>=shList().length){sh.i=0;if(sh.order)shShuffle()}}
+  if(sh.run)shPlay();
+}
+async function wakeOn(){try{sh.wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+function wakeOff(){try{sh.wake?.release()}catch(e){}sh.wake=null}
+function shStart(){if(!TTS){toast('このブラウザは読み上げに対応していません');return}sh.run=true;sh.rep=0;wakeOn();shPlay()}
+function shStop(quiet){
+  sh.run=false;sh.tok++;sh.phase='';clearTimeout(sh.timer);clearTimeout(sh.watch);
+  if(TTS){TTS.cancel();speaking=null}
+  wakeOff();if(!quiet)shRender();
+}
+function shStep(d){
+  const n=shList().length;if(!n)return;
+  sh.i=(sh.i+d+n)%n;sh.rep=0;sh.tok++;clearTimeout(sh.timer);clearTimeout(sh.watch);
+  if(sh.run)shPlay();else{if(TTS)TTS.cancel();shRender()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sh.run)wakeOn()});
+document.addEventListener('change',e=>{
+  if(e.target.id==='shLesson'){sh.lesson=e.target.value;sh.i=0;sh.rep=0;if(sh.run)shPlay();else shRender()}
+});
 
 // ===== 覚えた（はんこと振動で反応を返す） =====
 let toastT=0;
@@ -467,9 +578,16 @@ document.addEventListener('click',e=>{
   else if(t.id==='optSlow'){slow=!slow;try{localStorage.setItem(SLOWKEY,slow?'1':'0')}catch(e){}drawTop()}
   else if(t.id==='optZh'){opt.zh=!opt.zh;saveOpt();draw(false)}
   else if(t.id==='optHide'){opt.hide=!opt.hide;saveOpt();draw(false)}
+  else if(t.id==='shGo'){sh.run?shStop():shStart()}
+  else if(t.id==='shPrev')shStep(-1);
+  else if(t.id==='shNext')shStep(1);
+  else if(t.id==='shShuf'){if(sh.order)sh.order=null;else shShuffle();sh.i=0;sh.rep=0;if(sh.run)shPlay();else shRender()}
+  else if(t.id==='gapMinus'||t.id==='gapPlus'){opt.gap=Math.max(1,Math.min(15,opt.gap+(t.id==='gapPlus'?1:-1)));saveOpt();drawTop();shRender()}
+  else if(d.reps!==undefined){opt.reps=+d.reps;saveOpt();drawTop();shRender()}
 });
 document.addEventListener('keydown',e=>{
   if(!sheet.hidden){if(e.key==='Escape')closeSheet();return}
+  if(st.mode==='shad'&&e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){e.preventDefault();sh.run?shStop():shStart();return}
   if(e.key==='ArrowLeft')go(-1);
   else if(e.key==='ArrowRight')go(1);
   else if((e.key===' '||e.key==='Enter')&&e.target.id==='card'){e.preventDefault();flip()}
@@ -486,9 +604,10 @@ $('mid').addEventListener('touchend',e=>{
 // ===== 起動：cards.json を読み込む =====
 function start(d){
   Object.assign(st,d||{});
-  if(!['due','all','hist'].includes(st.mode))st.mode='due';
+  if(!['due','all','hist','shad'].includes(st.mode))st.mode='due';
   fetch('cards.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
     cards=(Array.isArray(j)?j:j.cards||[]).filter(c=>c&&c.id&&c.front);
+    shadowRaw=(!Array.isArray(j)&&Array.isArray(j.shadowing)?j.shadowing:[]).filter(x=>x&&x.text);
     draw(false);
   }).catch(()=>{$('count').textContent='';$('mid').innerHTML='<div class="panel empty"><p>カードを読み込めませんでした。<br>ネットにつないで開き直してください。</p></div>'});
 }
